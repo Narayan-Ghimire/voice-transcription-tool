@@ -49,11 +49,11 @@ export default function History() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <h1 className="text-xl font-semibold">Transcription History</h1>
 
-      <div className="flex flex-wrap gap-4">
-        <div className="w-64">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="w-full sm:w-64">
           <label className="label" htmlFor="f-model">Model</label>
           <select id="f-model" className="input" value={model} onChange={(e) => setModel(e.target.value)}>
             <option value="">All models</option>
@@ -62,7 +62,7 @@ export default function History() {
             ))}
           </select>
         </div>
-        <div className="w-64">
+        <div className="w-full sm:w-64">
           <label className="label" htmlFor="f-status">Feedback status</label>
           <select id="f-status" className="input" value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value)}>
             <option value="">All</option>
@@ -75,7 +75,7 @@ export default function History() {
 
       <ErrorMessage message={error} onDismiss={() => setError(null)} />
 
-      <div className="card overflow-x-auto p-0">
+      <div className="card relative overflow-x-auto p-0">
         {rows === null ? (
           <div className="p-5"><Spinner label="Loading…" /></div>
         ) : rows.length === 0 ? (
@@ -86,28 +86,30 @@ export default function History() {
           <table className="w-full">
             <thead>
               <tr>
-                <th className="th">#</th>
+                <th className="th text-right">#</th>
                 <th className="th">Audio file</th>
                 <th className="th">Model</th>
                 <th className="th">Date</th>
-                <th className="th">Audio duration</th>
-                <th className="th">Processing time</th>
+                <th className="th text-right">Audio duration</th>
+                <th className="th text-right">Processing time</th>
                 <th className="th">Status</th>
-                <th className="th">Accuracy</th>
-                <th className="th" />
+                <th className="th text-right">Accuracy</th>
+                <th className="th text-right"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((t) => (
                 <tr key={t.id} className="cursor-pointer hover:bg-gray-50" onClick={() => navigate(`/history/${t.id}`)}>
-                  <td className="td text-gray-500">{t.id}</td>
-                  <td className="td max-w-xs truncate font-medium" title={t.audio_filename}>{t.audio_filename}</td>
-                  <td className="td">{t.model_name}</td>
+                  <td className="td text-right tabular-nums text-gray-500">{t.id}</td>
+                  <td className="td font-medium" title={t.audio_filename}>
+                    <span className="block max-w-56 truncate">{t.audio_filename}</span>
+                  </td>
+                  <td className="td whitespace-nowrap">{t.model_name}</td>
                   <td className="td whitespace-nowrap">{formatDate(t.created_at)}</td>
-                  <td className="td whitespace-nowrap">{formatClock(t.audio_duration)}</td>
-                  <td className="td whitespace-nowrap">{formatSeconds(t.processing_duration)}</td>
-                  <td className="td"><StatusBadge transcription={t} /></td>
-                  <td className="td">{t.accuracy_rating ? `${t.accuracy_rating} / 5` : '—'}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{formatClock(t.audio_duration)}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{formatSeconds(t.processing_duration)}</td>
+                  <td className="td whitespace-nowrap"><StatusBadge transcription={t} /></td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{t.accuracy_rating ? `${t.accuracy_rating} / 5` : '—'}</td>
                   <td className="td whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <Link to={`/history/${t.id}`} className="mr-3 text-sm underline">Open</Link>
                     <button className="text-sm text-red-700 underline" onClick={() => remove(t)}>Delete</button>

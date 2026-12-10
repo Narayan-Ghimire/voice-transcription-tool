@@ -5,7 +5,7 @@ export default function StatusBadge({ transcription }) {
   const t = transcription
   const s = t.processing_status !== 'completed' ? PROCESSING_STATUS[t.processing_status] : REVIEW_STATUS[t.review_status]
   return (
-    <span className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${s?.cls ?? ''}`}>
+    <span className={`inline-block whitespace-nowrap rounded border px-2 py-0.5 text-xs font-medium ${s?.cls ?? ''}`}>
       {s?.label ?? t.review_status}
     </span>
   )

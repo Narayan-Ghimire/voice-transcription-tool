@@ -49,7 +49,7 @@ export default function NewTranscription() {
 
       <section className="card space-y-5">
         <AudioInput key={inputKey} file={file} onChange={setFile} onDuration={setAudioDuration} disabled={busy} />
-        <div className="grid items-end gap-4 md:grid-cols-[1fr_auto]">
+        <div className="grid items-start gap-4 md:grid-cols-[1fr_auto]">
           <ModelSelect
             models={models}
             value={model}
@@ -58,7 +58,7 @@ export default function NewTranscription() {
             loading={modelsLoading}
             error={modelsError}
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 md:mt-6">
             <button type="button" className="btn-primary" onClick={transcribe} disabled={busy || !file || !model || modelUnavailable}>
               {busy ? 'Transcribing…' : 'Transcribe'}
             </button>

@@ -39,7 +39,7 @@ export default function TranscriptionDetail() {
   const fb = t.feedback
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <Link to="/history" className="text-sm text-gray-600 underline">← History</Link>
           <h1 className="mt-1 text-xl font-semibold">Transcription #{t.id}</h1>
@@ -51,7 +51,7 @@ export default function TranscriptionDetail() {
       <ErrorMessage message={error} onDismiss={() => setError(null)} />
 
       <section className="card space-y-4">
-        <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div><dt className="text-xs text-gray-500">Audio file</dt><dd className="break-all font-medium">{t.audio_filename}</dd></div>
           <div><dt className="text-xs text-gray-500">Model</dt><dd>{t.model_name}<br /><code className="text-xs text-gray-500">{t.model_identifier}</code></dd></div>
           <div><dt className="text-xs text-gray-500">Created</dt><dd>{formatDate(t.created_at)}</dd></div>
