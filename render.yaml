@@ -1,0 +1,50 @@
+# Render Blueprint: deploys the whole app on Render's free plan.
+#
+# How to use (one time):
+#   Render Dashboard -> New + -> Blueprint -> pick this repo -> paste GEMINI_API_KEY -> Apply.
+#
+# What it creates:
+#   voice-poc-api  Docker web service running backend/Dockerfile (FastAPI)
+#   voice-poc      static site with the built React app; /api/* is proxied to voice-poc-api
+#
+# WARNING (free plan): the backend's disk is temporary. transcriptions.db and uploads/ are
+# wiped on every deploy, restart or spin-down. Keep the backend awake with an uptime pinger
+# on /api/health, and don't push to the deploy branch right before a demo.
+
+services:
+  - type: web
+    name: voice-poc-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: develop
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # Render asks for the value when you create the Blueprint
+      - key: PORT
+        value: "8000" # the Dockerfile's uvicorn listens on 8000
+
+  - type: web
+    name: voice-poc
+    runtime: static
+    branch: develop
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    routes:
+      # Order matters: API first, then the single-page-app fallback.
+      # If Render gives the backend a different URL (name taken), update it here.
+      - type: rewrite
+        source: /api/*
+        destination: https://voice-poc-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
