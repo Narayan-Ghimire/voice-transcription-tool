@@ -56,7 +56,7 @@ export default function Dashboard() {
         <Stat label="Average accuracy" value={avg != null ? `${avg} / 5` : '—'} hint="Human rating, 1–5" />
       </div>
 
-      <section className="card overflow-x-auto p-0">
+      <section className="card relative overflow-x-auto p-0">
         <h2 className="px-5 pt-4 pb-2 font-semibold">By model</h2>
         {models.length === 0 ? (
           <p className="px-5 pb-5 text-sm text-gray-600">No transcriptions yet.</p>
@@ -65,29 +65,29 @@ export default function Dashboard() {
             <thead>
               <tr>
                 <th className="th">Model</th>
-                <th className="th">Total</th>
-                <th className="th">Completed</th>
-                <th className="th">Failed</th>
-                <th className="th">Reviewed</th>
-                <th className="th">Corrected</th>
-                <th className="th">Avg. accuracy</th>
-                <th className="th">Avg. processing time</th>
+                <th className="th text-right">Total</th>
+                <th className="th text-right">Completed</th>
+                <th className="th text-right">Failed</th>
+                <th className="th text-right">Reviewed</th>
+                <th className="th text-right">Corrected</th>
+                <th className="th text-right">Avg. accuracy</th>
+                <th className="th text-right">Avg. processing time</th>
               </tr>
             </thead>
             <tbody>
               {models.map((m) => (
                 <tr key={m.model_identifier}>
                   <td className="td">
-                    <div className="font-medium">{m.model_name}</div>
+                    <div className="whitespace-nowrap font-medium">{m.model_name}</div>
                     <code className="text-xs text-gray-500">{m.model_identifier}</code>
                   </td>
-                  <td className="td">{m.total}</td>
-                  <td className="td">{m.completed}</td>
-                  <td className="td">{m.failed}</td>
-                  <td className="td">{m.reviewed}</td>
-                  <td className="td">{m.corrected}</td>
-                  <td className="td">{m.average_accuracy_rating != null ? `${m.average_accuracy_rating} / 5` : '—'}</td>
-                  <td className="td">{formatSeconds(m.average_processing_duration)}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.total}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.completed}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.failed}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.reviewed}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.corrected}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{m.average_accuracy_rating != null ? `${m.average_accuracy_rating} / 5` : '—'}</td>
+                  <td className="td whitespace-nowrap text-right tabular-nums">{formatSeconds(m.average_processing_duration)}</td>
                 </tr>
               ))}
             </tbody>

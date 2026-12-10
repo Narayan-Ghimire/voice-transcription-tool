@@ -99,7 +99,7 @@ export default function ModelComparison() {
                 ))}
               </div>
             </fieldset>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <button className="btn-primary" onClick={run} disabled={running || !selectedModels.length}>
                 {running ? 'Transcribing…' : 'Transcribe with selected models'}
               </button>
@@ -119,11 +119,11 @@ export default function ModelComparison() {
           {results.length === 0 ? (
             <p className="text-sm text-gray-600">No transcriptions of this audio yet.</p>
           ) : (
-            <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${Math.min(results.length, 3)}, minmax(0, 1fr))` }}>
+            <div className={`grid gap-4 ${results.length >= 3 ? 'md:grid-cols-2 xl:grid-cols-3' : results.length === 2 ? 'md:grid-cols-2' : ''}`}>
               {results.map((r) => (
                 <div key={r.id} className="card flex flex-col gap-3">
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
                       <h3 className="font-semibold">{r.model_name}</h3>
                       <StatusBadge transcription={r} />
                     </div>
@@ -144,7 +144,7 @@ export default function ModelComparison() {
                     </div>
                   )}
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span>#{r.id} · {formatDate(r.created_at)}</span>
+                    <span className="tabular-nums">#{r.id} · {formatDate(r.created_at)}</span>
                     {r.processing_status === 'completed' && (
                       <Link to={`/history/${r.id}`} className="text-sm text-gray-900 underline">
                         {r.feedback ? 'View review' : 'Review'}

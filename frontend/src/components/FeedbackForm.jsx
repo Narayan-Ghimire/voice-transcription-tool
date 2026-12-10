@@ -77,16 +77,16 @@ export default function FeedbackForm({ transcription, onSaved }) {
       {/* Transcript review */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <span className="label">Original AI transcript (read-only)</span>
+          <div className="mb-1 flex min-h-6 flex-wrap items-baseline justify-between gap-x-3">
+            <span className="label mb-0">Original AI transcript (read-only)</span>
             <span className="text-xs text-gray-500">{t.model_name}</span>
           </div>
           <textarea className="input h-64 resize-y bg-gray-50 font-mono text-[13px]" value={t.generated_transcript ?? ''} readOnly />
         </div>
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label className="label" htmlFor="corrected">3. Human correction</label>
-            <span className="flex items-center gap-3 text-xs">
+          <div className="mb-1 flex min-h-6 flex-wrap items-baseline justify-between gap-x-3">
+            <label className="label mb-0" htmlFor="corrected">3. Human correction</label>
+            <span className="flex items-baseline gap-3 text-xs">
               {edited ? <span className="text-green-700">Edited</span> : <span className="text-gray-500">Unchanged</span>}
               <button
                 type="button"
@@ -171,11 +171,12 @@ export default function FeedbackForm({ transcription, onSaved }) {
 
       <fieldset>
         <legend className="label">4. Error categories</legend>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {ERROR_CATEGORIES.map((c) => (
-            <label key={c.value} className="flex items-center gap-2 text-sm">
+            <label key={c.value} className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
+                className="mt-0.5 shrink-0"
                 checked={form.error_categories.includes(c.value)}
                 onChange={() => toggleCategory(c.value)}
               />

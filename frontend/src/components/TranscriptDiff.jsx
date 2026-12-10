@@ -6,7 +6,7 @@ export default function TranscriptDiff({ original, corrected }) {
   const changed = parts.some((p) => p.added || p.removed)
   return (
     <div>
-      <div className="mb-2 flex gap-4 text-xs text-gray-600">
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
         <span><span className="bg-red-100 px-1 text-red-800 line-through">removed</span> = only in AI transcript</span>
         <span><span className="bg-green-100 px-1 text-green-800">added</span> = human correction</span>
       </div>
