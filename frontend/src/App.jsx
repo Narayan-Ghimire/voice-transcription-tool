@@ -4,12 +4,14 @@ import NewTranscription from './pages/NewTranscription.jsx'
 import History from './pages/History.jsx'
 import TranscriptionDetail from './pages/TranscriptionDetail.jsx'
 import ModelComparison from './pages/ModelComparison.jsx'
+import TextToSpeech from './pages/TextToSpeech.jsx'
 
 const NAV = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/new', label: 'New Transcription' },
   { to: '/history', label: 'History' },
   { to: '/compare', label: 'Model Comparison' },
+  { to: '/tts', label: 'Text to Speech' },
 ]
 
 export default function App() {
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/history" element={<History />} />
           <Route path="/history/:id" element={<TranscriptionDetail />} />
           <Route path="/compare" element={<ModelComparison />} />
+          <Route path="/tts" element={<TextToSpeech />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>

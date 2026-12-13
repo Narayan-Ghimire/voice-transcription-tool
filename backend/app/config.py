@@ -60,6 +60,12 @@ class Settings:
     ]
     models: list[ModelOption] = _load_models()
 
+    # Text to speech (ElevenLabs). eleven_flash_v2_5 uses the fewest credits per character,
+    # which stretches the free plan's monthly credits the furthest.
+    elevenlabs_api_key: str = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    elevenlabs_model: str = os.getenv("ELEVENLABS_MODEL", "eleven_flash_v2_5").strip()
+    tts_max_chars: int = int(os.getenv("TTS_MAX_CHARS", "1000"))
+
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024

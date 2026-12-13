@@ -1,0 +1,140 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import ErrorMessage from '../components/ErrorMessage.jsx'
+import Spinner from '../components/Spinner.jsx'
+import { useObjectUrl } from '../hooks/useObjectUrl.js'
+import { api, errorMessage } from '../services/api.js'
+
+export default function TextToSpeech() {
+  const location = useLocation()
+  const [config, setConfig] = useState(null)
+  const [voices, setVoices] = useState([])
+  const [voicesLoading, setVoicesLoading] = useState(false)
+  const [voiceId, setVoiceId] = useState('')
+  // Text can be handed over from a transcription's detail page.
+  const [text, setText] = useState(location.state?.text ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [audio, setAudio] = useState(null)
+  const audioUrl = useObjectUrl(audio)
+
+  useEffect(() => {
+    let active = true
+    api
+      .ttsConfig()
+      .then((c) => {
+        if (!active) return
+        setConfig(c)
+        if (!c.configured) return
+        setVoicesLoading(true)
+        return api
+          .ttsVoices()
+          .then((v) => {
+            if (!active) return
+            setVoices(v)
+            if (v.length) setVoiceId(v[0].voice_id)
+          })
+          .finally(() => active && setVoicesLoading(false))
+      })
+      .catch((e) => active && setError(errorMessage(e)))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const maxChars = config?.max_chars ?? 1000
+  const tooLong = text.trim().length > maxChars
+  const canGenerate = config?.configured && voiceId && text.trim() && !tooLong && !busy
+
+  const generate = async () => {
+    if (!canGenerate) return
+    setBusy(true)
+    setError(null)
+    try {
+      setAudio(await api.textToSpeech(text.trim(), voiceId))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const selectedVoice = voices.find((v) => v.voice_id === voiceId)
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <h1 className="text-xl font-semibold">Text to Speech</h1>
+
+      {config && !config.configured && (
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Text to speech is not set up. Add <code>ELEVENLABS_API_KEY</code> to <code>backend/.env</code> and restart the
+          backend. A free key is available at elevenlabs.io.
+        </div>
+      )}
+
+      <section className="card space-y-5">
+        <div>
+          <label className="label" htmlFor="tts-text">Text</label>
+          <textarea
+            id="tts-text"
+            className="input min-h-40"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Type or paste the text you want to hear…"
+            disabled={busy}
+          />
+          <p className={`mt-1 text-xs ${tooLong ? 'text-red-700' : 'text-gray-500'}`}>
+            {text.trim().length} / {maxChars} characters
+            {tooLong ? ' — shorten the text to stay within the limit.' : ''}
+          </p>
+        </div>
+
+        <div className="grid items-start gap-4 md:grid-cols-[1fr_auto]">
+          <div>
+            <label className="label" htmlFor="voice-select">Voice</label>
+            <select
+              id="voice-select"
+              className="input"
+              value={voiceId}
+              onChange={(e) => setVoiceId(e.target.value)}
+              disabled={busy || voicesLoading || !voices.length}
+            >
+              {!voices.length && <option value="">{voicesLoading ? 'Loading voices…' : 'No voices available'}</option>}
+              {voices.map((v) => (
+                <option key={v.voice_id} value={v.voice_id}>
+                  {v.name}
+                  {v.description ? ` — ${v.description}` : ''}
+                </option>
+              ))}
+            </select>
+            {config?.configured && (
+              <p className="mt-1 text-xs text-gray-500">
+                ElevenLabs model: <code>{config.model}</code>
+                {selectedVoice?.category ? ` · ${selectedVoice.category} voice` : ''}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2 md:mt-6">
+            <button type="button" className="btn-primary" onClick={generate} disabled={!canGenerate}>
+              {busy ? 'Generating…' : 'Generate speech'}
+            </button>
+          </div>
+        </div>
+
+        {busy && <Spinner label="Generating audio with ElevenLabs…" />}
+        <ErrorMessage message={error} onDismiss={() => setError(null)} />
+      </section>
+
+      {audioUrl && (
+        <section className="card space-y-3">
+          <h2 className="font-semibold">Result</h2>
+          <audio controls autoPlay src={audioUrl} className="w-full" />
+          <a href={audioUrl} download="speech.mp3" className="btn-secondary">Download MP3</a>
+          <p className="text-xs text-gray-500">
+            Voice generated by ElevenLabs. Free-plan audio needs this attribution and is not for commercial use.
+          </p>
+        </section>
+      )}
+    </div>
+  )
+}
