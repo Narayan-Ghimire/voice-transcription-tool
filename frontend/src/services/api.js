@@ -39,4 +39,23 @@ export const api = {
 
   dashboardStats: () => http.get('/dashboard/stats').then((r) => r.data),
   dashboardModels: () => http.get('/dashboard/models').then((r) => r.data),
+
+  ttsConfig: () => http.get('/tts/config').then((r) => r.data),
+  ttsVoices: () => http.get('/tts/voices').then((r) => r.data),
+  /** Returns an MP3 Blob. Errors come back as JSON inside the blob, so decode them for errorMessage(). */
+  textToSpeech: (text, voiceId) =>
+    http
+      .post('/tts', { text, voice_id: voiceId }, { responseType: 'blob' })
+      .then((r) => r.data)
+      .catch(async (err) => {
+        const data = err?.response?.data
+        if (data instanceof Blob) {
+          try {
+            err.response.data = JSON.parse(await data.text())
+          } catch {
+            /* leave as-is */
+          }
+        }
+        throw err
+      }),
 }

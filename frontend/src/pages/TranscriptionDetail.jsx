@@ -44,9 +44,20 @@ export default function TranscriptionDetail() {
           <Link to="/history" className="text-sm text-gray-600 underline">← History</Link>
           <h1 className="mt-1 text-xl font-semibold">Transcription #{t.id}</h1>
         </div>
-        <button className="btn-danger" onClick={remove} disabled={deleting}>
-          {deleting ? 'Deleting…' : 'Delete'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {(fb?.corrected_transcript || t.generated_transcript) && (
+            <Link
+              to="/tts"
+              state={{ text: fb?.corrected_transcript || t.generated_transcript }}
+              className="btn-secondary"
+            >
+              Listen (Text to Speech)
+            </Link>
+          )}
+          <button className="btn-danger" onClick={remove} disabled={deleting}>
+            {deleting ? 'Deleting…' : 'Delete'}
+          </button>
+        </div>
       </div>
       <ErrorMessage message={error} onDismiss={() => setError(null)} />
 

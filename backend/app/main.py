@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import init_db
-from app.routers import dashboard, feedback, models, transcription
+from app.routers import dashboard, feedback, models, transcription, tts
 
 
 @asynccontextmanager
@@ -32,8 +32,13 @@ app.include_router(transcription.router)
 app.include_router(feedback.router)
 app.include_router(dashboard.router)
 app.include_router(models.router)
+app.include_router(tts.router)
 
 
 @app.get("/api/health", tags=["health"])
 def health():
-    return {"status": "ok", "gemini_api_key_configured": bool(settings.gemini_api_key)}
+    return {
+        "status": "ok",
+        "gemini_api_key_configured": bool(settings.gemini_api_key),
+        "elevenlabs_api_key_configured": bool(settings.elevenlabs_api_key),
+    }
