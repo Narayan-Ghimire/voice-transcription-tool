@@ -74,7 +74,7 @@ export default function ModelComparison() {
             ))}
           </select>
           {audioFiles?.length === 0 && (
-            <p className="mt-1 text-sm text-gray-600">Upload audio on the <Link to="/new" className="underline">New Transcription</Link> page first.</p>
+            <p className="mt-1 text-sm text-gray-600">Upload audio on the <Link to="/new" className="underline">Speech Studio</Link> page first.</p>
           )}
         </div>
 

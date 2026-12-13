@@ -63,8 +63,6 @@ export default function TextToSpeech() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <h1 className="text-xl font-semibold">Text to Speech</h1>
-
       {config && !config.configured && (
         <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Text to speech is not set up. Add <code>ELEVENLABS_API_KEY</code> to <code>backend/.env</code> and restart the

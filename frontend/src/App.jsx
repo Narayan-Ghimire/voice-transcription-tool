@@ -1,20 +1,19 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import Dashboard from './pages/Dashboard.jsx'
-import NewTranscription from './pages/NewTranscription.jsx'
 import History from './pages/History.jsx'
 import TranscriptionDetail from './pages/TranscriptionDetail.jsx'
 import ModelComparison from './pages/ModelComparison.jsx'
-import TextToSpeech from './pages/TextToSpeech.jsx'
+import SpeechStudio, { TABS as STUDIO_TABS } from './pages/SpeechStudio.jsx'
 
 const NAV = [
   { to: '/', label: 'Dashboard', end: true },
-  { to: '/new', label: 'New Transcription' },
+  { to: '/new', label: 'Speech Studio', also: STUDIO_TABS.map((t) => t.path) },
   { to: '/history', label: 'History' },
   { to: '/compare', label: 'Model Comparison' },
-  { to: '/tts', label: 'Text to Speech' },
 ]
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       {/* Top bar on small screens, fixed-width sticky sidebar from md up. */}
@@ -27,7 +26,7 @@ export default function App() {
               to={n.to}
               end={n.end}
               className={({ isActive }) =>
-                `shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm ${isActive ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100'}`
+                `shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm ${isActive || n.also?.includes(pathname) ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100'}`
               }
             >
               {n.label}
@@ -38,11 +37,14 @@ export default function App() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/new" element={<NewTranscription />} />
+          {/* Layout route: the studio stays mounted while switching between its two tabs. */}
+          <Route element={<SpeechStudio />}>
+            <Route path="/new" />
+            <Route path="/tts" />
+          </Route>
           <Route path="/history" element={<History />} />
           <Route path="/history/:id" element={<TranscriptionDetail />} />
           <Route path="/compare" element={<ModelComparison />} />
-          <Route path="/tts" element={<TextToSpeech />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>

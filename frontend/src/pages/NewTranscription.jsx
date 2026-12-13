@@ -45,8 +45,6 @@ export default function NewTranscription() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <h1 className="text-xl font-semibold">New Transcription</h1>
-
       <section className="card space-y-5">
         <AudioInput key={inputKey} file={file} onChange={setFile} onDuration={setAudioDuration} disabled={busy} />
         <div className="grid items-start gap-4 md:grid-cols-[1fr_auto]">
